@@ -32,7 +32,7 @@
            vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
     <!-- เตรียมไฟล์โมเดล GLB ไว้ให้ a-gltf-model เรียกผ่าน src="#cat-model" -->
     <a-assets>
-      <a-asset-item id="cat-model" src="assets/cat.glb"></a-asset-item>
+      <a-asset-item id="cat-model" src="assets/cute-cat-animated.glb"></a-asset-item>
     </a-assets>
     <!-- ปิด look-controls เพื่อให้มุมมอง AR อิงกล้องและการติดตามภาพ -->
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
@@ -47,7 +47,7 @@
       <a-entity id="cat-motion">
         <!-- position วางแมวเทียบกับจุดยึด, scale ย่อโมเดล และ idle คือคลิปที่เล่นวน -->
         <a-gltf-model src="#cat-model" position="0 -0.3 0" scale="0.5 0.5 0.5"
-                      animation-mixer="clip: idle; loop: repeat"></a-gltf-model>
+                      animation-mixer="clip: tail_wag; loop: repeat"></a-gltf-model>
         <!-- วงแหวนเริ่มซ่อนอยู่ app.js แสดงเฉพาะตอนแมวได้พลัง -->
         <a-ring id="power-ring" visible="false" position="0 0 0.025"
                 radius-inner="0.35" radius-outer="0.41"
