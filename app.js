@@ -1,53 +1,64 @@
 const scene = document.querySelector('a-scene');
 const catTarget = document.querySelector('#cat-target');
 const itemTarget = document.querySelector('#item-target');
+const doorTarget = document.querySelector('#door-target');
 const catMotion = document.querySelector('#cat-motion');
+const fishMotion = document.querySelector('#fish-motion');
 const powerRing = document.querySelector('#power-ring');
+const fishPowerRing = document.querySelector('#fish-power-ring');
 const catStatus = document.querySelector('#cat-status');
 const itemStatus = document.querySelector('#item-status');
+const doorStatus = document.querySelector('#door-status');
 const message = document.querySelector('#message');
 
 const demoMode = new URLSearchParams(location.search).has('demo');
-// เก็บสถานะการ์ดแยกกัน ทำให้ส่องใบไหนก่อนก็ได้
-const state = { catSeen: false, itemSeen: false };
+// เก็บสถานะการ์ดแยกกัน: แมว ปลา และประตู
+const state = { catSeen: false, itemSeen: false, doorSeen: false };
 let powered = false;
 
 function shouldPowerCat() {
-  return state.catSeen && state.itemSeen;
+  return state.doorSeen;
+}
+
+function setAscendMotion(el, enabled) {
+  if (!el) return;
+  if (enabled) {
+    el.setAttribute('animation__power', {
+      property: 'position', from: '0 0 0', to: '0 0.18 0',
+      dur: 650, dir: 'alternate', loop: true, easing: 'easeInOutSine'
+    });
+  } else {
+    el.removeAttribute('animation__power');
+    el.setAttribute('position', '0 0 0');
+  }
 }
 
 function render() {
-  // หน้าเดโม (?demo) ใช้เงื่อนไขที่เตรียมไว้ URL ปกติเรียก shouldPowerCat() ที่นิสิตเติม
-  const nextPowered = demoMode ? state.catSeen && state.itemSeen : shouldPowerCat();
+  const nextPowered = demoMode ? state.doorSeen : shouldPowerCat();
   catStatus.textContent = state.catSeen ? 'พบแล้ว' : 'ยังไม่พบ';
   itemStatus.textContent = state.itemSeen ? 'พบแล้ว' : 'ยังไม่พบ';
+  doorStatus.textContent = state.doorSeen ? 'พบแล้ว' : 'ยังไม่พบ';
 
   if (nextPowered !== powered) {
     powered = nextPowered;
     powerRing.setAttribute('visible', powered);
+    fishPowerRing.setAttribute('visible', powered);
     message.classList.toggle('powered', powered);
 
-    if (powered) {
-      catMotion.setAttribute('animation__power', {
-        property: 'position', from: '0 0 0', to: '0 0.12 0',
-        dur: 420, dir: 'alternate', loop: true, easing: 'easeInOutSine'
-      });
-    } else {
-      catMotion.removeAttribute('animation__power');
-      catMotion.setAttribute('position', '0 0 0');
-    }
+    setAscendMotion(catMotion, powered);
+    setAscendMotion(fishMotion, powered);
   }
 
   if (powered) {
-    message.textContent = 'แมวได้พลังวิเศษแล้ว!';
+    message.textContent = 'สแกนประตูแล้ว! ทั้งแมวและปลามีวงแหวนขึ้นสวรรค์!';
   } else if (state.catSeen && state.itemSeen) {
-    message.textContent = 'พบทั้งสองใบแล้ว · เติม TODO ให้แมวตอบสนอง';
+    message.textContent = 'พบทั้งแมวและปลาแล้ว · ส่องการ์ดประตูเพื่อขึ้นสวรรค์';
   } else if (state.catSeen) {
-    message.textContent = 'แมวรอไอเท็ม · ขยับการ์ดไอเท็มเข้ากล้อง';
+    message.textContent = 'พบแมว · ส่องการ์ดปลาหรือการ์ดประตู';
   } else if (state.itemSeen) {
-    message.textContent = 'พบไอเท็ม · ขยับการ์ดแมวเข้ากล้อง';
+    message.textContent = 'พบปลา · ส่องการ์ดแมวหรือการ์ดประตู';
   } else {
-    message.textContent = 'ส่องการ์ดแมวหรือการ์ดไอเท็ม';
+    message.textContent = 'ส่องการ์ดแมว การ์ดปลา หรือการ์ดประตู';
   }
 }
 
@@ -67,6 +78,7 @@ function watchTarget(target, key) {
 
 watchTarget(catTarget, 'catSeen');
 watchTarget(itemTarget, 'itemSeen');
+watchTarget(doorTarget, 'doorSeen');
 scene.addEventListener('arReady', render);
 scene.addEventListener('arError', () => {
   message.textContent = 'เปิด AR ไม่ได้ · ตรวจสิทธิ์กล้องและพาธไฟล์ .mind';

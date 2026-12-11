@@ -44,14 +44,14 @@
 <body>
   <header class="hud">
     <h1>แมว AR กับการ์ดไอเท็ม</h1>
-    <!-- app.js ใช้ id ทั้งสามด้านล่างเพื่ออัปเดตสถานะการ์ดและข้อความบนจอ -->
-    <p>แมว <b id="cat-status">ยังไม่พบ</b> · ไอเท็ม <b id="item-status">ยังไม่พบ</b></p>
+    <!-- app.js ใช้ id ทั้งสี่ด้านล่างเพื่ออัปเดตสถานะการ์ดและข้อความบนจอ -->
+    <p>แมว <b id="cat-status">ยังไม่พบ</b> · ปลา <b id="item-status">ยังไม่พบ</b> · ประตู <b id="door-status">ยังไม่พบ</b></p>
     <p id="message" role="status" aria-live="polite">กำลังเปิดกล้อง…</p>
   </header>
 
-  <!-- imageTargetSrc ชี้ไปที่ไฟล์ .mind ที่คอมไพล์ภาพทั้งสองใบไว้ด้วยกัน
-       maxTrack: 2 ให้ MindAR ติดตามสองใบพร้อมกันได้ ส่วนเงื่อนไขให้พลังอยู่ใน app.js -->
-  <a-scene mindar-image="imageTargetSrc: assets/targets.mind; maxTrack: 2" color-space="sRGB"
+  <!-- imageTargetSrc ชี้ไปที่ไฟล์ .mind ที่คอมไพล์ภาพทั้งสามใบไว้ด้วยกัน
+       maxTrack: 3 ให้ MindAR ติดตามได้สูงสุดสามใบพร้อมกัน -->
+  <a-scene mindar-image="imageTargetSrc: assets/targets.mind; maxTrack: 3" color-space="sRGB"
     renderer="colorManagement: true" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
     <!-- เตรียมไฟล์โมเดล GLB ไว้ให้ a-gltf-model เรียกผ่าน src="#cat-model" -->
     <a-assets>
@@ -71,16 +71,35 @@
         <!-- position วางแมวเทียบกับจุดยึด, scale ย่อโมเดล และ idle คือคลิปที่เล่นวน -->
         <a-gltf-model src="#cat-model" position="0 75 0" scale="0.5 0.5 0.5"
           animation-mixer="clip: tail_wag; loop: repeat"></a-gltf-model>
-        <!-- วงแหวนเริ่มซ่อนอยู่ app.js แสดงเฉพาะตอนแมวได้พลัง -->
-        <a-ring id="power-ring" visible="false" position="0 0 0.025" radius-inner="0.35" radius-outer="0.41"
-          material="shader: flat; color: #00e5ff; side: double"></a-ring>
+        <!-- วงแหวนเริ่มซ่อนอยู่ app.js แสดงเมื่อสแกนประตู (ขึ้นสวรรค์) -->
+        <a-ring id="power-ring" visible="false" position="0 0.35 0.025" rotation="-75 0 0" radius-inner="0.28" radius-outer="0.34"
+          material="shader: flat; color: #ffe28b; side: double"></a-ring>
       </a-entity>
     </a-entity>
 
-    <!-- targetIndex: 1 คือภาพที่สอง เพชรช่วยให้เห็นว่าระบบจับการ์ดปลาได้แล้ว
-         app.js ฟังเหตุการณ์ของการ์ดใบนี้ผ่าน id="item-target" -->
+    <!-- targetIndex: 1 คือภาพที่สอง การ์ดปลา แสดงโมเดลปลา 3D และวงแหวนขึ้นสวรรค์ -->
     <a-entity id="item-target" mindar-image-target="targetIndex: 1">
-      <a-octahedron radius="0.12" position="0 0 0.12" material="shader: flat; color: #ffb547"></a-octahedron>
+      <a-entity id="fish-motion">
+        <!-- โมเดลปลา 3D -->
+        <a-entity id="fish-model" position="0 0 0.15" scale="0.8 0.8 0.8">
+          <a-sphere radius="0.16" scale="1.4 0.85 0.65" color="#ff8c42"></a-sphere>
+          <a-cone position="-0.25 0 0" rotation="0 0 -90" radius-bottom="0.12" radius-top="0.01" height="0.16" color="#ff5e3a"></a-cone>
+          <a-cone position="0 0.15 0" rotation="0 0 15" radius-bottom="0.07" radius-top="0.01" height="0.12" color="#ffb347"></a-cone>
+          <a-sphere position="0.14 0.04 0.08" radius="0.025" color="#ffffff"></a-sphere>
+          <a-sphere position="0.155 0.04 0.095" radius="0.013" color="#111111"></a-sphere>
+          <a-sphere position="0.14 0.04 -0.08" radius="0.025" color="#ffffff"></a-sphere>
+          <a-sphere position="0.155 0.04 -0.095" radius="0.013" color="#111111"></a-sphere>
+        </a-entity>
+        <!-- วงแหวนขึ้นสวรรค์ของปลา -->
+        <a-ring id="fish-power-ring" visible="false" position="0 0.25 0.15" rotation="-75 0 0" radius-inner="0.18" radius-outer="0.24"
+          material="shader: flat; color: #ffe28b; side: double"></a-ring>
+      </a-entity>
+    </a-entity>
+
+    <!-- targetIndex: 2 คือภาพที่สาม การ์ดประตูสวรรค์ -->
+    <a-entity id="door-target" mindar-image-target="targetIndex: 2">
+      <a-torus position="0 0 0.08" radius="0.32" radius-tubular="0.03" material="shader: flat; color: #ffe28b"
+        animation="property: rotation; to: 0 0 360; dur: 4000; loop: true; easing: linear"></a-torus>
     </a-entity>
   </a-scene>
   <!-- โหลดหลังประกาศองค์ประกอบทั้งหมด app.js จึงหา id ได้และเชื่อมเหตุการณ์กับเงื่อนไข TODO -->
