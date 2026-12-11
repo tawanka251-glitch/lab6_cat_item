@@ -69,11 +69,29 @@
       <!-- app.js ขยับกลุ่มนี้ขึ้นลง ให้แมวและวงแหวนเคลื่อนพร้อมกันบนการ์ด -->
       <a-entity id="cat-motion">
         <!-- โมเดลแมว cute-cat-animated.glb -->
-        <a-gltf-model src="#cat-model" position="0 -0.15 0" scale="0.5 0.5 0.5"
+        <a-gltf-model id="cat-model-entity" src="#cat-model" position="0 -0.15 0" scale="0.5 0.5 0.5"
           animation-mixer="clip: tail_wag; loop: repeat"></a-gltf-model>
-        <!-- วงแหวนเริ่มซ่อนอยู่ app.js แสดงเมื่อสแกนประตู (ขึ้นสวรรค์) -->
+        <!-- วงแหวนเริ่มซ่อนอยู่ -->
         <a-ring id="power-ring" visible="false" position="0 0.35 0.025" rotation="-75 0 0" radius-inner="0.28" radius-outer="0.34"
           material="shader: flat; color: #ffe28b; side: double"></a-ring>
+      </a-entity>
+      <!-- เอฟเฟกต์แมวตัวระเบิดเมื่อสแกนประตูสวรรค์ -->
+      <a-entity id="cat-explosion" visible="false" position="0 0 0.08">
+        <!-- ลูกไฟกลาง -->
+        <a-sphere id="boom-core" radius="0.18" material="shader: flat; color: #ff5500; transparent: true; opacity: 0.95"></a-sphere>
+        <!-- วงคลื่นกระแทก -->
+        <a-ring id="boom-wave" radius-inner="0.18" radius-outer="0.26" material="shader: flat; color: #fde047; side: double; transparent: true; opacity: 0.9"></a-ring>
+        <!-- สะเก็ดระเบิดสไตล์บล็อก -->
+        <a-box class="boom-piece" data-to="0.55 0.50 0.35" width="0.11" height="0.11" depth="0.11" color="#ff4500"></a-box>
+        <a-box class="boom-piece" data-to="-0.55 0.45 0.30" width="0.12" height="0.12" depth="0.12" color="#ff8c00"></a-box>
+        <a-box class="boom-piece" data-to="0.48 -0.45 0.40" width="0.10" height="0.10" depth="0.10" color="#fde047"></a-box>
+        <a-box class="boom-piece" data-to="-0.50 -0.42 0.35" width="0.11" height="0.11" depth="0.11" color="#ff4500"></a-box>
+        <a-box class="boom-piece" data-to="0.08 0.65 0.45" width="0.13" height="0.13" depth="0.13" color="#fbbf24"></a-box>
+        <a-box class="boom-piece" data-to="-0.10 -0.58 0.40" width="0.10" height="0.10" depth="0.10" color="#ef4444"></a-box>
+        <a-box class="boom-piece" data-to="0.62 0.05 0.25" width="0.12" height="0.12" depth="0.12" color="#f97316"></a-box>
+        <a-box class="boom-piece" data-to="-0.62 -0.05 0.25" width="0.12" height="0.12" depth="0.12" color="#fde047"></a-box>
+        <a-box class="boom-piece" data-to="0.28 0.35 -0.35" width="0.11" height="0.11" depth="0.11" color="#6b7280"></a-box>
+        <a-box class="boom-piece" data-to="-0.32 0.28 -0.30" width="0.11" height="0.11" depth="0.11" color="#4b5563"></a-box>
       </a-entity>
     </a-entity>
 

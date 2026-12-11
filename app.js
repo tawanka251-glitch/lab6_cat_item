@@ -3,6 +3,11 @@ const catTarget = document.querySelector('#cat-target');
 const itemTarget = document.querySelector('#item-target');
 const doorTarget = document.querySelector('#door-target');
 const catMotion = document.querySelector('#cat-motion');
+const catModelEntity = document.querySelector('#cat-model-entity');
+const catExplosion = document.querySelector('#cat-explosion');
+const boomCore = document.querySelector('#boom-core');
+const boomWave = document.querySelector('#boom-wave');
+const boomPieces = document.querySelectorAll('.boom-piece');
 const fishMotion = document.querySelector('#fish-motion');
 const powerRing = document.querySelector('#power-ring');
 const fishPowerRing = document.querySelector('#fish-power-ring');
@@ -33,6 +38,59 @@ function setAscendMotion(el, enabled) {
   }
 }
 
+function triggerCatExplosion(explode) {
+  catModelEntity.setAttribute('visible', !explode);
+  catExplosion.setAttribute('visible', explode);
+
+  if (explode) {
+    boomCore.setAttribute('animation__scale', {
+      property: 'scale', from: '0.4 0.4 0.4', to: '2.4 2.4 2.4',
+      dur: 650, easing: 'easeOutQuad'
+    });
+    boomCore.setAttribute('animation__fade', {
+      property: 'material.opacity', from: 0.95, to: 0.0,
+      dur: 750, easing: 'easeOutQuad'
+    });
+    boomWave.setAttribute('animation__scale', {
+      property: 'scale', from: '0.5 0.5 0.5', to: '3.2 3.2 3.2',
+      dur: 700, easing: 'easeOutQuad'
+    });
+    boomWave.setAttribute('animation__fade', {
+      property: 'material.opacity', from: 0.9, to: 0.0,
+      dur: 700, easing: 'easeOutQuad'
+    });
+    boomPieces.forEach((piece) => {
+      const toPos = piece.getAttribute('data-to');
+      piece.setAttribute('position', '0 0 0');
+      piece.setAttribute('scale', '1 1 1');
+      piece.setAttribute('animation__pos', {
+        property: 'position', from: '0 0 0', to: toPos,
+        dur: 800, easing: 'easeOutCubic'
+      });
+      piece.setAttribute('animation__rot', {
+        property: 'rotation', from: '0 0 0', to: '360 540 180',
+        dur: 800, easing: 'linear'
+      });
+      piece.setAttribute('animation__shrink', {
+        property: 'scale', from: '1.1 1.1 1.1', to: '0.01 0.01 0.01',
+        dur: 850, easing: 'easeInQuad'
+      });
+    });
+  } else {
+    boomCore.removeAttribute('animation__scale');
+    boomCore.removeAttribute('animation__fade');
+    boomWave.removeAttribute('animation__scale');
+    boomWave.removeAttribute('animation__fade');
+    boomPieces.forEach((piece) => {
+      piece.removeAttribute('animation__pos');
+      piece.removeAttribute('animation__rot');
+      piece.removeAttribute('animation__shrink');
+      piece.setAttribute('position', '0 0 0');
+      piece.setAttribute('scale', '1 1 1');
+    });
+  }
+}
+
 function render() {
   const nextPowered = demoMode ? state.doorSeen : shouldPowerCat();
   catStatus.textContent = state.catSeen ? 'พบแล้ว' : 'ยังไม่พบ';
@@ -41,24 +99,24 @@ function render() {
 
   if (nextPowered !== powered) {
     powered = nextPowered;
-    powerRing.setAttribute('visible', powered);
+    powerRing.setAttribute('visible', false);
     fishPowerRing.setAttribute('visible', powered);
     message.classList.toggle('powered', powered);
 
-    setAscendMotion(catMotion, powered);
+    triggerCatExplosion(powered);
     setAscendMotion(fishMotion, powered);
   }
 
   if (powered) {
-    message.textContent = 'สแกนประตูแล้ว! ทั้งแมวและปลามีวงแหวนขึ้นสวรรค์!';
+    message.textContent = 'สแกนประตูสวรรค์แล้ว! แมวตัวระเบิดตูม!';
   } else if (state.catSeen && state.itemSeen) {
-    message.textContent = 'พบทั้งแมวและปลาแล้ว · ส่องการ์ดประตูเพื่อขึ้นสวรรค์';
+    message.textContent = 'พบทั้งแมวและปลาแล้ว · ส่องการ์ดประตูสวรรค์';
   } else if (state.catSeen) {
-    message.textContent = 'พบแมว · ส่องการ์ดปลาหรือการ์ดประตู';
+    message.textContent = 'พบแมว · ส่องการ์ดปลาหรือประตูสวรรค์';
   } else if (state.itemSeen) {
-    message.textContent = 'พบปลา · ส่องการ์ดแมวหรือการ์ดประตู';
+    message.textContent = 'พบปลา · ส่องการ์ดแมวหรือประตูสวรรค์';
   } else {
-    message.textContent = 'ส่องการ์ดแมว การ์ดปลา หรือการ์ดประตู';
+    message.textContent = 'ส่องการ์ดแมว การ์ดปลา หรือประตูสวรรค์';
   }
 }
 
