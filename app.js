@@ -20,6 +20,7 @@ const demoMode = new URLSearchParams(location.search).has('demo');
 // เก็บสถานะการ์ดแยกกัน: แมว ปลา และประตู
 const state = { catSeen: false, itemSeen: false, doorSeen: false };
 let powered = false;
+let explosionTimer = null;
 
 function shouldPowerCat() {
   return state.doorSeen;
@@ -38,56 +39,110 @@ function setAscendMotion(el, enabled) {
   }
 }
 
-function triggerCatExplosion(explode) {
-  catModelEntity.setAttribute('visible', !explode);
-  catExplosion.setAttribute('visible', explode);
+function clearExplosionTimers() {
+  if (explosionTimer !== null) {
+    clearTimeout(explosionTimer);
+    explosionTimer = null;
+  }
+}
 
+function resetExplosionVisuals() {
+  boomCore.removeAttribute('animation__scale');
+  boomCore.removeAttribute('animation__fade');
+  boomWave.removeAttribute('animation__scale');
+  boomWave.removeAttribute('animation__fade');
+  catModelEntity.removeAttribute('animation__pop');
+  catModelEntity.setAttribute('scale', '0.5 0.5 0.5');
+  catModelEntity.setAttribute('visible', true);
+  catExplosion.setAttribute('visible', false);
+  boomPieces.forEach((piece) => {
+    piece.removeAttribute('animation__pos');
+    piece.removeAttribute('animation__rot');
+    piece.removeAttribute('animation__shrink');
+    piece.setAttribute('position', '0 0 0');
+    piece.setAttribute('scale', '1 1 1');
+  });
+}
+
+function playExplodePhase() {
+  if (!powered) return;
+  catModelEntity.removeAttribute('animation__pop');
+  catModelEntity.setAttribute('visible', false);
+  catExplosion.setAttribute('visible', true);
+
+  boomCore.setAttribute('animation__scale', {
+    property: 'scale', from: '0.4 0.4 0.4', to: '2.4 2.4 2.4',
+    dur: 650, easing: 'easeOutQuad'
+  });
+  boomCore.setAttribute('animation__fade', {
+    property: 'material.opacity', from: 0.95, to: 0.0,
+    dur: 750, easing: 'easeOutQuad'
+  });
+  boomWave.setAttribute('animation__scale', {
+    property: 'scale', from: '0.5 0.5 0.5', to: '3.2 3.2 3.2',
+    dur: 700, easing: 'easeOutQuad'
+  });
+  boomWave.setAttribute('animation__fade', {
+    property: 'material.opacity', from: 0.9, to: 0.0,
+    dur: 700, easing: 'easeOutQuad'
+  });
+  boomPieces.forEach((piece) => {
+    const toPos = piece.getAttribute('data-to');
+    piece.setAttribute('position', '0 0 0');
+    piece.setAttribute('scale', '1 1 1');
+    piece.setAttribute('animation__pos', {
+      property: 'position', from: '0 0 0', to: toPos,
+      dur: 750, easing: 'easeOutCubic'
+    });
+    piece.setAttribute('animation__rot', {
+      property: 'rotation', from: '0 0 0', to: '360 540 180',
+      dur: 750, easing: 'linear'
+    });
+    piece.setAttribute('animation__shrink', {
+      property: 'scale', from: '1.1 1.1 1.1', to: '0.25 0.25 0.25',
+      dur: 750, easing: 'easeInQuad'
+    });
+  });
+
+  explosionTimer = setTimeout(playReassemblePhase, 850);
+}
+
+function playReassemblePhase() {
+  if (!powered) return;
+  boomPieces.forEach((piece) => {
+    const toPos = piece.getAttribute('data-to');
+    piece.setAttribute('animation__pos', {
+      property: 'position', from: toPos, to: '0 0 0',
+      dur: 700, easing: 'easeInOutCubic'
+    });
+    piece.setAttribute('animation__rot', {
+      property: 'rotation', from: '360 540 180', to: '0 0 0',
+      dur: 700, easing: 'linear'
+    });
+    piece.setAttribute('animation__shrink', {
+      property: 'scale', from: '0.25 0.25 0.25', to: '1 1 1',
+      dur: 700, easing: 'easeOutQuad'
+    });
+  });
+
+  explosionTimer = setTimeout(() => {
+    if (!powered) return;
+    catExplosion.setAttribute('visible', false);
+    catModelEntity.setAttribute('visible', true);
+    catModelEntity.setAttribute('animation__pop', {
+      property: 'scale', from: '0.1 0.1 0.1', to: '0.5 0.5 0.5',
+      dur: 320, easing: 'easeOutBack'
+    });
+    explosionTimer = setTimeout(playExplodePhase, 950);
+  }, 720);
+}
+
+function triggerCatExplosion(explode) {
+  clearExplosionTimers();
   if (explode) {
-    boomCore.setAttribute('animation__scale', {
-      property: 'scale', from: '0.4 0.4 0.4', to: '2.4 2.4 2.4',
-      dur: 650, easing: 'easeOutQuad'
-    });
-    boomCore.setAttribute('animation__fade', {
-      property: 'material.opacity', from: 0.95, to: 0.0,
-      dur: 750, easing: 'easeOutQuad'
-    });
-    boomWave.setAttribute('animation__scale', {
-      property: 'scale', from: '0.5 0.5 0.5', to: '3.2 3.2 3.2',
-      dur: 700, easing: 'easeOutQuad'
-    });
-    boomWave.setAttribute('animation__fade', {
-      property: 'material.opacity', from: 0.9, to: 0.0,
-      dur: 700, easing: 'easeOutQuad'
-    });
-    boomPieces.forEach((piece) => {
-      const toPos = piece.getAttribute('data-to');
-      piece.setAttribute('position', '0 0 0');
-      piece.setAttribute('scale', '1 1 1');
-      piece.setAttribute('animation__pos', {
-        property: 'position', from: '0 0 0', to: toPos,
-        dur: 800, easing: 'easeOutCubic'
-      });
-      piece.setAttribute('animation__rot', {
-        property: 'rotation', from: '0 0 0', to: '360 540 180',
-        dur: 800, easing: 'linear'
-      });
-      piece.setAttribute('animation__shrink', {
-        property: 'scale', from: '1.1 1.1 1.1', to: '0.01 0.01 0.01',
-        dur: 850, easing: 'easeInQuad'
-      });
-    });
+    playExplodePhase();
   } else {
-    boomCore.removeAttribute('animation__scale');
-    boomCore.removeAttribute('animation__fade');
-    boomWave.removeAttribute('animation__scale');
-    boomWave.removeAttribute('animation__fade');
-    boomPieces.forEach((piece) => {
-      piece.removeAttribute('animation__pos');
-      piece.removeAttribute('animation__rot');
-      piece.removeAttribute('animation__shrink');
-      piece.setAttribute('position', '0 0 0');
-      piece.setAttribute('scale', '1 1 1');
-    });
+    resetExplosionVisuals();
   }
 }
 
