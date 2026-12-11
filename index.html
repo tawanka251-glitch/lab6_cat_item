@@ -68,8 +68,8 @@
     <a-entity id="cat-target" mindar-image-target="targetIndex: 0">
       <!-- app.js ขยับกลุ่มนี้ขึ้นลง ให้แมวและวงแหวนเคลื่อนพร้อมกันบนการ์ด -->
       <a-entity id="cat-motion">
-        <!-- position วางแมวเทียบกับจุดยึด, scale ย่อโมเดล และ idle คือคลิปที่เล่นวน -->
-        <a-gltf-model src="#cat-model" position="0 75 0" scale="0.5 0.5 0.5"
+        <!-- โมเดลแมว cute-cat-animated.glb -->
+        <a-gltf-model src="#cat-model" position="0 -0.15 0" scale="0.5 0.5 0.5"
           animation-mixer="clip: tail_wag; loop: repeat"></a-gltf-model>
         <!-- วงแหวนเริ่มซ่อนอยู่ app.js แสดงเมื่อสแกนประตู (ขึ้นสวรรค์) -->
         <a-ring id="power-ring" visible="false" position="0 0.35 0.025" rotation="-75 0 0" radius-inner="0.28" radius-outer="0.34"
@@ -77,29 +77,72 @@
       </a-entity>
     </a-entity>
 
-    <!-- targetIndex: 1 คือภาพที่สอง การ์ดปลา แสดงโมเดลปลา 3D และวงแหวนขึ้นสวรรค์ -->
+    <!-- targetIndex: 1 คือภาพที่สอง การ์ดปลา แสดงโมเดลปลาสไตล์มายคราฟและวงแหวนขึ้นสวรรค์ -->
     <a-entity id="item-target" mindar-image-target="targetIndex: 1">
       <a-entity id="fish-motion">
-        <!-- โมเดลปลา 3D -->
-        <a-entity id="fish-model" position="0 0 0.15" scale="0.8 0.8 0.8">
-          <a-sphere radius="0.16" scale="1.4 0.85 0.65" color="#ff8c42"></a-sphere>
-          <a-cone position="-0.25 0 0" rotation="0 0 -90" radius-bottom="0.12" radius-top="0.01" height="0.16" color="#ff5e3a"></a-cone>
-          <a-cone position="0 0.15 0" rotation="0 0 15" radius-bottom="0.07" radius-top="0.01" height="0.12" color="#ffb347"></a-cone>
-          <a-sphere position="0.14 0.04 0.08" radius="0.025" color="#ffffff"></a-sphere>
-          <a-sphere position="0.155 0.04 0.095" radius="0.013" color="#111111"></a-sphere>
-          <a-sphere position="0.14 0.04 -0.08" radius="0.025" color="#ffffff"></a-sphere>
-          <a-sphere position="0.155 0.04 -0.095" radius="0.013" color="#111111"></a-sphere>
+        <!-- โมเดลปลาสไตล์ Minecraft (Voxel) -->
+        <a-entity id="fish-model" position="0 0 0.15" rotation="0 15 0" scale="0.55 0.55 0.55">
+          <!-- หัวปลา (ส้ม) -->
+          <a-box position="0.22 0 0" width="0.22" height="0.26" depth="0.18" color="#ff7b29"></a-box>
+          <!-- แถบขาวหน้า -->
+          <a-box position="0.06 0 0" width="0.10" height="0.28" depth="0.19" color="#f8fafc"></a-box>
+          <!-- ลำตัวกลาง (ส้ม) -->
+          <a-box position="-0.08 0 0" width="0.18" height="0.26" depth="0.18" color="#ff7b29"></a-box>
+          <!-- แถบขาวหลัง -->
+          <a-box position="-0.21 0 0" width="0.08" height="0.22" depth="0.16" color="#f8fafc"></a-box>
+          <!-- โคนหาง (ส้ม) -->
+          <a-box position="-0.29 0 0" width="0.08" height="0.16" depth="0.12" color="#ff7b29"></a-box>
+          <!-- หางปลาขยับไปมา -->
+          <a-entity position="-0.33 0 0"
+            animation="property: rotation; from: 0 -22 0; to: 0 22 0; dur: 450; dir: alternate; loop: true; easing: easeInOutSine">
+            <a-box position="-0.09 0.06 0" width="0.14" height="0.11" depth="0.04" color="#ffb703"></a-box>
+            <a-box position="-0.09 -0.06 0" width="0.14" height="0.11" depth="0.04" color="#ffb703"></a-box>
+          </a-entity>
+          <!-- ครีบหลัง -->
+          <a-box position="-0.04 0.18 0" width="0.24" height="0.10" depth="0.04" color="#ffb703"></a-box>
+          <!-- ครีบท้อง -->
+          <a-box position="-0.02 -0.17 0" width="0.14" height="0.08" depth="0.04" color="#ffb703"></a-box>
+          <!-- ครีบข้างซ้าย-ขวา -->
+          <a-box position="0.02 -0.04 0.12" rotation="0 25 0" width="0.12" height="0.09" depth="0.03" color="#ffb703"></a-box>
+          <a-box position="0.02 -0.04 -0.12" rotation="0 -25 0" width="0.12" height="0.09" depth="0.03" color="#ffb703"></a-box>
+          <!-- ตาซ้าย-ขวา -->
+          <a-box position="0.25 0.05 0.095" width="0.05" height="0.05" depth="0.02" color="#111827"></a-box>
+          <a-box position="0.26 0.06 0.102" width="0.02" height="0.02" depth="0.01" color="#ffffff"></a-box>
+          <a-box position="0.25 0.05 -0.095" width="0.05" height="0.05" depth="0.02" color="#111827"></a-box>
+          <a-box position="0.26 0.06 -0.102" width="0.02" height="0.02" depth="0.01" color="#ffffff"></a-box>
         </a-entity>
         <!-- วงแหวนขึ้นสวรรค์ของปลา -->
-        <a-ring id="fish-power-ring" visible="false" position="0 0.25 0.15" rotation="-75 0 0" radius-inner="0.18" radius-outer="0.24"
+        <a-ring id="fish-power-ring" visible="false" position="0 0.28 0.15" rotation="-75 0 0" radius-inner="0.18" radius-outer="0.24"
           material="shader: flat; color: #ffe28b; side: double"></a-ring>
       </a-entity>
     </a-entity>
 
-    <!-- targetIndex: 2 คือภาพที่สาม การ์ดประตูสวรรค์ -->
+    <!-- targetIndex: 2 คือภาพที่สาม ประตูสวรรค์ของ Minecraft (Aether Portal: กรอบ Glowstone + น้ำเรืองแสงสีฟ้า) -->
     <a-entity id="door-target" mindar-image-target="targetIndex: 2">
-      <a-torus position="0 0 0.08" radius="0.32" radius-tubular="0.03" material="shader: flat; color: #ffe28b"
-        animation="property: rotation; to: 0 0 360; dur: 4000; loop: true; easing: linear"></a-torus>
+      <a-entity id="aether-portal" position="0 0 0.08" scale="0.16 0.16 0.16">
+        <!-- แถวล่าง (4 บล็อก Glowstone) -->
+        <a-box position="-1.5 -2 0" width="0.96" height="0.96" depth="0.96" material="color: #f7c948; emissive: #d97706; emissiveIntensity: 0.55"></a-box>
+        <a-box position="-0.5 -2 0" width="0.96" height="0.96" depth="0.96" material="color: #fde047; emissive: #ca8a04; emissiveIntensity: 0.6"></a-box>
+        <a-box position="0.5 -2 0" width="0.96" height="0.96" depth="0.96" material="color: #f7c948; emissive: #d97706; emissiveIntensity: 0.55"></a-box>
+        <a-box position="1.5 -2 0" width="0.96" height="0.96" depth="0.96" material="color: #fde047; emissive: #ca8a04; emissiveIntensity: 0.6"></a-box>
+        <!-- แถวบน (4 บล็อก Glowstone) -->
+        <a-box position="-1.5 2 0" width="0.96" height="0.96" depth="0.96" material="color: #fde047; emissive: #ca8a04; emissiveIntensity: 0.6"></a-box>
+        <a-box position="-0.5 2 0" width="0.96" height="0.96" depth="0.96" material="color: #f7c948; emissive: #d97706; emissiveIntensity: 0.55"></a-box>
+        <a-box position="0.5 2 0" width="0.96" height="0.96" depth="0.96" material="color: #fde047; emissive: #ca8a04; emissiveIntensity: 0.6"></a-box>
+        <a-box position="1.5 2 0" width="0.96" height="0.96" depth="0.96" material="color: #f7c948; emissive: #d97706; emissiveIntensity: 0.55"></a-box>
+        <!-- เสาซ้าย (3 บล็อก Glowstone) -->
+        <a-box position="-1.5 -1 0" width="0.96" height="0.96" depth="0.96" material="color: #fde047; emissive: #ca8a04; emissiveIntensity: 0.6"></a-box>
+        <a-box position="-1.5 0 0" width="0.96" height="0.96" depth="0.96" material="color: #f7c948; emissive: #d97706; emissiveIntensity: 0.55"></a-box>
+        <a-box position="-1.5 1 0" width="0.96" height="0.96" depth="0.96" material="color: #fde047; emissive: #ca8a04; emissiveIntensity: 0.6"></a-box>
+        <!-- เสาขวา (3 บล็อก Glowstone) -->
+        <a-box position="1.5 -1 0" width="0.96" height="0.96" depth="0.96" material="color: #f7c948; emissive: #d97706; emissiveIntensity: 0.55"></a-box>
+        <a-box position="1.5 0 0" width="0.96" height="0.96" depth="0.96" material="color: #fde047; emissive: #ca8a04; emissiveIntensity: 0.6"></a-box>
+        <a-box position="1.5 1 0" width="0.96" height="0.96" depth="0.96" material="color: #f7c948; emissive: #d97706; emissiveIntensity: 0.55"></a-box>
+        <!-- ม่านน้ำประตูสวรรค์สีฟ้าเรืองแสง (2x3) -->
+        <a-box position="0 0 0" width="2.0" height="3.0" depth="0.35"
+          material="color: #38bdf8; emissive: #0ea5e9; emissiveIntensity: 0.85; transparent: true; opacity: 0.72"
+          animation="property: material.opacity; from: 0.55; to: 0.85; dur: 1100; dir: alternate; loop: true; easing: easeInOutSine"></a-box>
+      </a-entity>
     </a-entity>
   </a-scene>
   <!-- โหลดหลังประกาศองค์ประกอบทั้งหมด app.js จึงหา id ได้และเชื่อมเหตุการณ์กับเงื่อนไข TODO -->
