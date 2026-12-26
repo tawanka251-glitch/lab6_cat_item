@@ -3,66 +3,108 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>แมว AR กับการ์ดไอเท็ม</title>
-  <!-- โหลดตามลำดับ A-Frame สร้างฉาก 3D, MindAR ติดตามภาพ และ aframe-extras เล่นคลิปใน GLB -->
+  <title>นกน้อยผู้ต้องอพยพ · WebAR</title>
+  <!-- A-Frame แสดงฉาก 3D และ MindAR ติดตามภาพเป้าหมาย -->
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/aframe-extras@7.2.0/dist/aframe-extras.loaders.min.js"></script>
   <style>
     body { margin: 0; font: 1rem system-ui, sans-serif; }
     .hud { position: fixed; inset: 12px 12px auto; z-index: 3; padding: 12px 16px;
       border-radius: 12px; color: white; background: #182439eb; pointer-events: none; }
     h1 { margin: 0 0 6px; font-size: 1.15rem; }
     p { margin: 4px 0; }
-    .powered { color: #ffe28b; }
   </style>
 </head>
 <body>
   <header class="hud">
-    <h1>แมว AR กับการ์ดไอเท็ม</h1>
-    <!-- app.js ใช้ id ทั้งสามด้านล่างเพื่ออัปเดตสถานะการ์ดและข้อความบนจอ -->
-    <p>แมว <b id="cat-status">ยังไม่พบ</b> · ไอเท็ม <b id="item-status">ยังไม่พบ</b></p>
+    <h1>นกน้อยผู้ต้องอพยพ</h1>
+    <p>นก <b id="bird-status">ยังไม่พบ</b> · ฤดูกาล <b id="season-status">ยังไม่พบ</b></p>
     <p id="message" role="status" aria-live="polite">กำลังเปิดกล้อง…</p>
   </header>
 
-  <!-- imageTargetSrc ชี้ไปที่ไฟล์ .mind ที่คอมไพล์ภาพทั้งสองใบไว้ด้วยกัน
-       maxTrack: 2 ให้ MindAR ติดตามสองใบพร้อมกันได้ ส่วนเงื่อนไขให้พลังอยู่ใน app.js -->
-  <a-scene mindar-image="imageTargetSrc: assets/cat-and-item.mind; maxTrack: 2"
+  <a-scene mindar-image="imageTargetSrc: assets/bird-season.mind; maxTrack: 3"
            color-space="sRGB" renderer="colorManagement: true"
            vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
-    <!-- เตรียมไฟล์โมเดล GLB ไว้ให้ a-gltf-model เรียกผ่าน src="#cat-model" -->
-    <a-assets>
-      <a-asset-item id="cat-model" src="assets/cute-cat-animated.glb"></a-asset-item>
-    </a-assets>
-    <!-- ปิด look-controls เพื่อให้มุมมอง AR อิงกล้องและการติดตามภาพ -->
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
-    <!-- แสง ambient ให้แสงทั่วฉาก ส่วน directional ช่วยให้เห็นรูปทรงแมว -->
-    <a-light type="ambient" intensity="0.7"></a-light>
-    <a-light type="directional" intensity="1.2" position="0.5 1 1.5"></a-light>
+    <a-light type="ambient" intensity="0.85"></a-light>
+    <a-light type="directional" intensity="1.1" position="0.5 1 1.5"></a-light>
 
-    <!-- targetIndex: 0 คือภาพแรกที่คอมไพล์ การ์ดแมวเป็นจุดยึดของโมเดลและวงแหวน
-         app.js ฟัง targetFound และ targetLost ของการ์ดใบนี้ผ่าน id="cat-target" -->
-    <a-entity id="cat-target" mindar-image-target="targetIndex: 0">
-      <!-- app.js ขยับกลุ่มนี้ขึ้นลง ให้แมวและวงแหวนเคลื่อนพร้อมกันบนการ์ด -->
-      <a-entity id="cat-motion">
-        <!-- position วางแมวเทียบกับจุดยึด, scale ย่อโมเดล และ idle คือคลิปที่เล่นวน -->
-        <a-gltf-model src="#cat-model" position="0 -0.3 0" scale="0.5 0.5 0.5"
-                      animation-mixer="clip: tail_wag; loop: repeat"></a-gltf-model>
-        <!-- วงแหวนเริ่มซ่อนอยู่ app.js แสดงเฉพาะตอนแมวได้พลัง -->
-        <a-ring id="power-ring" visible="false" position="0 0 0.025"
-                radius-inner="0.35" radius-outer="0.41"
-                material="shader: flat; color: #00e5ff; side: double"></a-ring>
+    <a-entity id="bird-target" mindar-image-target="targetIndex: 0">
+      <a-entity id="bird-model" visible="false" position="0 0.08 0.12">
+        <a-sphere position="0 0 0" scale="0.34 0.43 0.27" material="color: #e84c3d; roughness: 0.8"></a-sphere>
+        <a-sphere position="0 0.38 0.02" radius="0.23" material="color: #f45b4f"></a-sphere>
+        <a-sphere position="-0.09 0.42 0.22" radius="0.055" material="color: white"></a-sphere>
+        <a-sphere position="-0.075 0.42 0.265" radius="0.027" material="color: #182439"></a-sphere>
+        <a-cone position="0.2 0.32 0.08" radius-bottom="0.09" radius-top="0.005" height="0.2"
+                rotation="0 0 -90" material="color: #ffc247"></a-cone>
+        <a-sphere position="-0.25 -0.02 0.02" scale="0.18 0.35 0.09" rotation="0 0 24"
+                  material="color: #2879c7"></a-sphere>
+        <a-sphere position="0.25 -0.02 0.02" scale="0.18 0.35 0.09" rotation="0 0 -24"
+                  material="color: #2879c7"></a-sphere>
+        <a-sphere position="-0.3 0.1 0.1" scale="0.1 0.22 0.06" rotation="0 0 24"
+                  material="color: #ffd44f"></a-sphere>
+        <a-sphere position="0.3 0.1 0.1" scale="0.1 0.22 0.06" rotation="0 0 -24"
+                  material="color: #ffd44f"></a-sphere>
+        <a-cone position="0 -0.38 -0.13" radius-bottom="0.08" radius-top="0.01" height="0.28"
+                rotation="180 0 0" material="color: #2471aa"></a-cone>
+        <a-cylinder position="-0.1 -0.38 0.04" radius="0.025" height="0.18" rotation="0 0 90"
+                    material="color: #ed9b35"></a-cylinder>
+        <a-cylinder position="0.1 -0.38 0.04" radius="0.025" height="0.18" rotation="0 0 90"
+                    material="color: #ed9b35"></a-cylinder>
+
+        <a-entity id="summer-outfit" visible="false">
+          <a-cylinder position="0 0.64 0.02" radius="0.3" height="0.045" material="color: #ffcf52"></a-cylinder>
+          <a-cone position="0 0.76 0.02" radius-bottom="0.18" radius-top="0.01" height="0.22"
+                  material="color: #ff9f43"></a-cone>
+          <a-torus position="-0.09 0.42 0.25" radius="0.075" radius-tubular="0.016"
+                   material="color: #182439"></a-torus>
+          <a-torus position="0.08 0.42 0.25" radius="0.075" radius-tubular="0.016"
+                   material="color: #182439"></a-torus>
+          <a-cylinder position="0 0.42 0.25" radius="0.012" height="0.08" rotation="0 0 90"
+                      material="color: #182439"></a-cylinder>
+        </a-entity>
+
+        <a-entity id="winter-outfit" visible="false">
+          <a-cylinder position="0 0.12 0.01" radius="0.24" height="0.12" material="color: #d94343"></a-cylinder>
+          <a-cylinder position="0 0.12 0.18" radius="0.035" height="0.18" material="color: #fff3dc"></a-cylinder>
+          <a-cone position="0 0.69 0.02" radius-bottom="0.2" radius-top="0.01" height="0.3"
+                  rotation="0 0 -12" material="color: #c9343f"></a-cone>
+          <a-cylinder position="0 0.54 0.02" radius="0.2" height="0.06" material="color: #fff3dc"></a-cylinder>
+          <a-sphere position="-0.035 0.85 0.02" radius="0.055" material="color: white"></a-sphere>
+        </a-entity>
+      </a-entity>
+      <a-entity id="burst" visible="false">
+        <a-sphere class="burst-piece" data-end-position="-0.5 0.45 0.2" radius="0.09" material="color: #ffcf52"></a-sphere>
+        <a-sphere class="burst-piece" data-end-position="0.5 0.4 0.2" radius="0.07" material="color: #f45b4f"></a-sphere>
+        <a-sphere class="burst-piece" data-end-position="-0.42 -0.35 0.2" radius="0.08" material="color: #2879c7"></a-sphere>
+        <a-sphere class="burst-piece" data-end-position="0.4 -0.4 0.2" radius="0.06" material="color: #ff9f43"></a-sphere>
+        <a-sphere class="burst-piece" data-end-position="0 0.58 0.2" radius="0.07" material="color: #fff3dc"></a-sphere>
       </a-entity>
     </a-entity>
 
-    <!-- targetIndex: 1 คือภาพที่สอง เพชรช่วยให้เห็นว่าระบบจับการ์ดปลาได้แล้ว
-         app.js ฟังเหตุการณ์ของการ์ดใบนี้ผ่าน id="item-target" -->
-    <a-entity id="item-target" mindar-image-target="targetIndex: 1">
-      <a-octahedron radius="0.12" position="0 0 0.12"
-                    material="shader: flat; color: #ffb547"></a-octahedron>
+    <a-entity id="summer-target" mindar-image-target="targetIndex: 1">
+      <a-entity id="summer-symbol" visible="false" position="0 0 0.12">
+        <a-sphere radius="0.17" material="color: #ffcf52; emissive: #ff9f43"></a-sphere>
+        <a-cylinder position="0 0.28 0" radius="0.035" height="0.16" material="color: #ffcf52"></a-cylinder>
+        <a-cylinder position="0 -0.28 0" radius="0.035" height="0.16" material="color: #ffcf52"></a-cylinder>
+        <a-cylinder position="0.28 0 0" radius="0.035" height="0.16" rotation="0 0 90" material="color: #ffcf52"></a-cylinder>
+        <a-cylinder position="-0.28 0 0" radius="0.035" height="0.16" rotation="0 0 90" material="color: #ffcf52"></a-cylinder>
+        <a-cylinder position="0.2 0.2 0" radius="0.03" height="0.15" rotation="0 0 45" material="color: #ffcf52"></a-cylinder>
+        <a-cylinder position="-0.2 -0.2 0" radius="0.03" height="0.15" rotation="0 0 45" material="color: #ffcf52"></a-cylinder>
+        <a-cylinder position="0.2 -0.2 0" radius="0.03" height="0.15" rotation="0 0 -45" material="color: #ffcf52"></a-cylinder>
+        <a-cylinder position="-0.2 0.2 0" radius="0.03" height="0.15" rotation="0 0 -45" material="color: #ffcf52"></a-cylinder>
+      </a-entity>
+    </a-entity>
+
+    <a-entity id="winter-target" mindar-image-target="targetIndex: 2">
+      <a-entity id="winter-symbol" visible="false" position="0 0 0.12">
+        <a-sphere radius="0.07" material="color: #d9f4ff"></a-sphere>
+        <a-cylinder position="0 0.2 0" radius="0.025" height="0.4" material="color: #d9f4ff"></a-cylinder>
+        <a-cylinder position="0 0 0" radius="0.025" height="0.4" rotation="0 0 60" material="color: #d9f4ff"></a-cylinder>
+        <a-cylinder position="0 0 0" radius="0.025" height="0.4" rotation="0 0 -60" material="color: #d9f4ff"></a-cylinder>
+      </a-entity>
     </a-entity>
   </a-scene>
-  <!-- โหลดหลังประกาศองค์ประกอบทั้งหมด app.js จึงหา id ได้และเชื่อมเหตุการณ์กับเงื่อนไข TODO -->
   <script src="app.js"></script>
 </body>
 </html>

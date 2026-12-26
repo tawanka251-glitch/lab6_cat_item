@@ -1,76 +1,129 @@
 const scene = document.querySelector('a-scene');
-const catTarget = document.querySelector('#cat-target');
-const itemTarget = document.querySelector('#item-target');
-const catMotion = document.querySelector('#cat-motion');
-const powerRing = document.querySelector('#power-ring');
-const catStatus = document.querySelector('#cat-status');
-const itemStatus = document.querySelector('#item-status');
+const birdTarget = document.querySelector('#bird-target');
+const summerTarget = document.querySelector('#summer-target');
+const winterTarget = document.querySelector('#winter-target');
+const birdModel = document.querySelector('#bird-model');
+const summerOutfit = document.querySelector('#summer-outfit');
+const winterOutfit = document.querySelector('#winter-outfit');
+const summerSymbol = document.querySelector('#summer-symbol');
+const winterSymbol = document.querySelector('#winter-symbol');
+const burst = document.querySelector('#burst');
+const birdStatus = document.querySelector('#bird-status');
+const seasonStatus = document.querySelector('#season-status');
 const message = document.querySelector('#message');
 
-const demoMode = new URLSearchParams(location.search).has('demo');
-// เก็บสถานะการ์ดแยกกัน ทำให้ส่องใบไหนก่อนก็ได้
-const state = { catSeen: false, itemSeen: false };
-let powered = false;
+const state = { bird: false, summer: false, winter: false };
+let lastMode = '';
+let explosionTimer;
 
-function shouldPowerCat() {
-  return state.catSeen && state.itemSeen;
+function setVisible(entity, visible) {
+  entity.setAttribute('visible', visible ? 'true' : 'false');
+  entity.object3D.visible = visible;
+}
+
+function getMode() {
+  if (!state.bird) return 'waiting';
+  if (state.winter) return 'winter';
+  if (state.summer) return 'summer';
+  return 'bird';
+}
+
+function showExplosion() {
+  window.clearTimeout(explosionTimer);
+  setVisible(birdModel, true);
+  setVisible(winterOutfit, true);
+  setVisible(summerOutfit, false);
+  setVisible(burst, false);
+  birdModel.removeAttribute('animation__explode');
+  burst.querySelectorAll('.burst-piece').forEach((piece) => {
+    piece.removeAttribute('animation');
+    piece.removeAttribute('animation__fade');
+    piece.setAttribute('position', '0 0 0.15');
+    piece.setAttribute('scale', '1 1 1');
+  });
+
+  explosionTimer = window.setTimeout(() => {
+    birdModel.setAttribute('animation__explode', {
+      property: 'scale',
+      from: '1 1 1',
+      to: '0.01 0.01 0.01',
+      dur: 700,
+      easing: 'easeInBack'
+    });
+    setVisible(burst, true);
+    burst.querySelectorAll('.burst-piece').forEach((piece) => {
+      const end = piece.dataset.endPosition;
+      piece.setAttribute('animation', {
+        property: 'position',
+        from: '0 0 0.15',
+        to: end,
+        dur: 650,
+        easing: 'easeOutCubic'
+      });
+      piece.setAttribute('animation__fade', {
+        property: 'scale',
+        from: '1 1 1',
+        to: '0.01 0.01 0.01',
+        dur: 650,
+        easing: 'easeOutCubic'
+      });
+    });
+  }, 900);
 }
 
 function render() {
-  // หน้าเดโม (?demo) ใช้เงื่อนไขที่เตรียมไว้ URL ปกติเรียก shouldPowerCat() ที่นิสิตเติม
-  const nextPowered = demoMode ? state.catSeen && state.itemSeen : shouldPowerCat();
-  catStatus.textContent = state.catSeen ? 'พบแล้ว' : 'ยังไม่พบ';
-  itemStatus.textContent = state.itemSeen ? 'พบแล้ว' : 'ยังไม่พบ';
+  const mode = getMode();
+  birdStatus.textContent = state.bird ? 'พบแล้ว' : 'ยังไม่พบ';
+  seasonStatus.textContent = state.winter
+    ? 'ฤดูหนาว'
+    : state.summer ? 'ฤดูร้อน' : 'ยังไม่พบ';
 
-  if (nextPowered !== powered) {
-    powered = nextPowered;
-    powerRing.setAttribute('visible', powered);
-    message.classList.toggle('powered', powered);
+  setVisible(summerSymbol, state.summer);
+  setVisible(winterSymbol, state.winter);
 
-    if (powered) {
-      catMotion.setAttribute('animation__power', {
-        property: 'position', from: '0 0 0', to: '0 0.12 0',
-        dur: 420, dir: 'alternate', loop: true, easing: 'easeInOutSine'
-      });
-    } else {
-      catMotion.removeAttribute('animation__power');
-      catMotion.setAttribute('position', '0 0 0');
-    }
+  if (mode !== lastMode) {
+    lastMode = mode;
+    window.clearTimeout(explosionTimer);
+    birdModel.removeAttribute('animation__explode');
+    setVisible(burst, false);
+    birdModel.setAttribute('scale', '1 1 1');
+    setVisible(birdModel, mode !== 'waiting');
+    setVisible(summerOutfit, mode === 'summer');
+    setVisible(winterOutfit, mode === 'winter');
+
+    if (mode === 'winter') showExplosion();
   }
 
-  if (powered) {
-    message.textContent = 'แมวได้พลังวิเศษแล้ว!';
-  } else if (state.catSeen && state.itemSeen) {
-    message.textContent = 'พบทั้งสองใบแล้ว · เติม TODO ให้แมวตอบสนอง';
-  } else if (state.catSeen) {
-    message.textContent = 'แมวรอไอเท็ม · ขยับการ์ดไอเท็มเข้ากล้อง';
-  } else if (state.itemSeen) {
-    message.textContent = 'พบไอเท็ม · ขยับการ์ดแมวเข้ากล้อง';
+  if (mode === 'winter') {
+    message.textContent = 'อากาศหนาวเกินไป! นกปรับตัวไม่ทัน 💥';
+  } else if (mode === 'summer') {
+    message.textContent = 'ฤดูร้อนมาแล้ว · นกพร้อมใส่แว่นกันแดด!';
+  } else if (mode === 'bird') {
+    message.textContent = 'นกกำลังบินอยู่บนการ์ด · สแกนการ์ดฤดูร้อนหรือฤดูหนาว';
   } else {
-    message.textContent = 'ส่องการ์ดแมวหรือการ์ดไอเท็ม';
+    message.textContent = 'สแกนการ์ดนกเพื่อเริ่มต้น';
   }
 }
 
-// key ระบุว่าจะอัปเดต catSeen หรือ itemSeen ตามการ์ดที่ส่งเข้ามา
 function watchTarget(target, key) {
-  // พบการ์ดใบนี้ ให้ตั้งสถานะเป็น true แล้วตรวจเงื่อนไขทั้งคู่อีกครั้ง
   target.addEventListener('targetFound', () => {
     state[key] = true;
     render();
   });
-  // ติดตามการ์ดใบนี้ไม่ได้แล้ว ให้ตั้งสถานะเป็น false แล้วอัปเดตหน้าจอและพลังของแมว
   target.addEventListener('targetLost', () => {
     state[key] = false;
     render();
   });
 }
 
-watchTarget(catTarget, 'catSeen');
-watchTarget(itemTarget, 'itemSeen');
+watchTarget(birdTarget, 'bird');
+watchTarget(summerTarget, 'summer');
+watchTarget(winterTarget, 'winter');
 scene.addEventListener('arReady', render);
 scene.addEventListener('arError', () => {
-  message.textContent = 'เปิด AR ไม่ได้ · ตรวจสิทธิ์กล้องและพาธไฟล์ .mind';
+  message.textContent = 'เปิด AR ไม่ได้ · ตรวจสิทธิ์กล้องและไฟล์ assets/bird-season.mind';
 });
+
 if (!window.isSecureContext) {
-  message.textContent = 'เปิดผ่านลิงก์ HTTPS ของ GitHub Pages เพื่อใช้กล้อง';
+  message.textContent = 'เปิดผ่าน HTTPS หรือ localhost เพื่อใช้กล้อง';
 }
