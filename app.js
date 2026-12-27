@@ -15,6 +15,22 @@ const message = document.querySelector('#message');
 const state = { bird: false, summer: false, winter: false };
 let lastMode = '';
 let explosionTimer;
+let arReady = false;
+let startupFailed = false;
+let startupTimer;
+
+function showStartupError(detail) {
+  if (arReady) return;
+  startupFailed = true;
+  window.clearTimeout(startupTimer);
+  if (detail && detail.error === 'VIDEO_FAIL') {
+    message.textContent = 'เปิดกล้องไม่ได้ · อนุญาตใช้กล้องในเบราว์เซอร์ แล้วโหลดหน้าใหม่';
+    return;
+  }
+
+  const reason = detail && detail.message ? ` (${detail.message})` : '';
+  message.textContent = `เริ่ม AR ไม่สำเร็จ${reason} · ตรวจสิทธิ์กล้องและอินเทอร์เน็ต แล้วโหลดหน้าใหม่`;
+}
 
 function setVisible(entity, visible) {
   entity.setAttribute('visible', visible ? 'true' : 'false');
@@ -119,11 +135,26 @@ function watchTarget(target, key) {
 watchTarget(birdTarget, 'bird');
 watchTarget(summerTarget, 'summer');
 watchTarget(winterTarget, 'winter');
-scene.addEventListener('arReady', render);
-scene.addEventListener('arError', () => {
-  message.textContent = 'เปิด AR ไม่ได้ · ตรวจสิทธิ์กล้องและไฟล์ assets/bird-season.mind';
+scene.addEventListener('arReady', () => {
+  arReady = true;
+  window.clearTimeout(startupTimer);
+  render();
+});
+scene.addEventListener('arError', (event) => {
+  showStartupError(event.detail);
+});
+window.addEventListener('unhandledrejection', (event) => {
+  showStartupError(event.reason);
 });
 
+startupTimer = window.setTimeout(() => {
+  if (!arReady && !startupFailed) {
+    message.textContent = 'เริ่มกล้องนานผิดปกติ · ตรวจสิทธิ์กล้องและการเชื่อมต่อ แล้วโหลดหน้าใหม่';
+  }
+}, 20000);
+
 if (!window.isSecureContext) {
-  message.textContent = 'เปิดผ่าน HTTPS หรือ localhost เพื่อใช้กล้อง';
+  showStartupError({ message: 'ต้องเปิดผ่าน HTTPS หรือ localhost' });
+} else if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+  showStartupError({ error: 'VIDEO_FAIL' });
 }
