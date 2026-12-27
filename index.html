@@ -30,75 +30,84 @@
     <a-light type="directional" intensity="1.1" position="0.5 1 1.5"></a-light>
 
     <a-entity id="bird-target" mindar-image-target="targetIndex: 0">
-      <a-entity id="bird-model" visible="false" position="0 0.08 0.12">
-        <!-- ตัวนกสไตล์ Minecraft (Voxel / Blocky) -->
-        <a-box position="0 0 0" width="0.42" height="0.52" depth="0.34"
-               material="color: #e84c3d; roughness: 0.9"></a-box>
-        <a-box position="0 -0.04 0.175" width="0.28" height="0.32" depth="0.02"
-               material="color: #fff3dc"></a-box>
+      <a-entity id="bird-model" visible="false" position="0 0.05 0.12">
+        <!-- นกแก้วสไตล์ Minecraft (สัดส่วนน่ารัก) -->
+        <!-- ลำตัวและหน้าอก -->
+        <a-box position="0 0 0" width="0.32" height="0.38" depth="0.28"
+               material="color: #e53935; roughness: 0.85"></a-box>
+        <a-box position="0 -0.02 0.145" width="0.22" height="0.26" depth="0.02"
+               material="color: #fff5e6"></a-box>
         <!-- หัวและหงอน -->
-        <a-box position="0 0.42 0.02" width="0.36" height="0.34" depth="0.34"
-               material="color: #f45b4f"></a-box>
-        <a-box position="0 0.63 0.02" width="0.1" height="0.1" depth="0.18"
-               material="color: #e84c3d"></a-box>
-        <!-- ดวงตาซ้าย-ขวา -->
-        <a-box position="-0.11 0.45 0.195" width="0.09" height="0.09" depth="0.02"
-               material="color: white"></a-box>
-        <a-box position="-0.10 0.45 0.21" width="0.045" height="0.045" depth="0.02"
+        <a-box position="0 0.31 0.02" width="0.30" height="0.26" depth="0.28"
+               material="color: #ef5350"></a-box>
+        <a-box position="0 0.47 0.05" width="0.07" height="0.09" depth="0.10"
+               material="color: #d32f2f"></a-box>
+        <a-box position="0 0.45 -0.04" width="0.07" height="0.07" depth="0.10"
+               material="color: #ffca28"></a-box>
+        <!-- ดวงตาพร้อมประกายและแก้ม -->
+        <a-box position="-0.105 0.33 0.162" width="0.065" height="0.065" depth="0.015"
                material="color: #182439"></a-box>
-        <a-box position="0.11 0.45 0.195" width="0.09" height="0.09" depth="0.02"
-               material="color: white"></a-box>
-        <a-box position="0.10 0.45 0.21" width="0.045" height="0.045" depth="0.02"
+        <a-box position="-0.115 0.345 0.172" width="0.022" height="0.022" depth="0.01"
+               material="color: #ffffff"></a-box>
+        <a-box position="0.105 0.33 0.162" width="0.065" height="0.065" depth="0.015"
                material="color: #182439"></a-box>
-        <!-- จะงอยปาก -->
-        <a-box position="0 0.39 0.24" width="0.12" height="0.08" depth="0.12"
-               material="color: #ffc247"></a-box>
-        <a-box position="0 0.33 0.22" width="0.10" height="0.05" depth="0.08"
-               material="color: #ed9b35"></a-box>
-        <!-- ปีกซ้าย-ขวา -->
-        <a-box position="-0.26 0.02 0" width="0.1" height="0.4" depth="0.26"
-               material="color: #2879c7"></a-box>
-        <a-box position="-0.27 -0.06 0.02" width="0.11" height="0.16" depth="0.14"
-               material="color: #ffd44f"></a-box>
-        <a-box position="0.26 0.02 0" width="0.1" height="0.4" depth="0.26"
-               material="color: #2879c7"></a-box>
-        <a-box position="0.27 -0.06 0.02" width="0.11" height="0.16" depth="0.14"
-               material="color: #ffd44f"></a-box>
+        <a-box position="0.095 0.345 0.172" width="0.022" height="0.022" depth="0.01"
+               material="color: #ffffff"></a-box>
+        <a-box position="-0.11 0.27 0.161" width="0.06" height="0.035" depth="0.01"
+               material="color: #ff8a80"></a-box>
+        <a-box position="0.11 0.27 0.161" width="0.06" height="0.035" depth="0.01"
+               material="color: #ff8a80"></a-box>
+        <!-- จะงอยปากนกแก้ว -->
+        <a-box position="0 0.295 0.20" width="0.09" height="0.06" depth="0.10"
+               material="color: #ffca28"></a-box>
+        <a-box position="0 0.255 0.23" width="0.06" height="0.04" depth="0.05"
+               material="color: #263238"></a-box>
+        <!-- ปีกซ้าย-ขวา (เหลือง-น้ำเงิน) -->
+        <a-box position="-0.19 0.08 0" width="0.07" height="0.14" depth="0.22"
+               material="color: #ffd54f"></a-box>
+        <a-box position="-0.19 -0.05 -0.01" width="0.07" height="0.18" depth="0.20"
+               material="color: #1e88e5"></a-box>
+        <a-box position="0.19 0.08 0" width="0.07" height="0.14" depth="0.22"
+               material="color: #ffd54f"></a-box>
+        <a-box position="0.19 -0.05 -0.01" width="0.07" height="0.18" depth="0.20"
+               material="color: #1e88e5"></a-box>
         <!-- หางและขา -->
-        <a-box position="0 -0.34 -0.14" width="0.18" height="0.28" depth="0.08"
-               rotation="20 0 0" material="color: #2471aa"></a-box>
-        <a-box position="-0.1 -0.34 0.02" width="0.06" height="0.18" depth="0.06"
-               material="color: #ed9b35"></a-box>
-        <a-box position="-0.1 -0.43 0.07" width="0.08" height="0.04" depth="0.14"
-               material="color: #ed9b35"></a-box>
-        <a-box position="0.1 -0.34 0.02" width="0.06" height="0.18" depth="0.06"
-               material="color: #ed9b35"></a-box>
-        <a-box position="0.1 -0.43 0.07" width="0.08" height="0.04" depth="0.14"
-               material="color: #ed9b35"></a-box>
+        <a-box position="0 -0.24 -0.14" width="0.14" height="0.24" depth="0.06"
+               rotation="25 0 0" material="color: #1565c0"></a-box>
+        <a-box position="-0.08 -0.23 0.02" width="0.045" height="0.10" depth="0.045"
+               material="color: #ffb300"></a-box>
+        <a-box position="-0.08 -0.28 0.05" width="0.07" height="0.03" depth="0.10"
+               material="color: #ffb300"></a-box>
+        <a-box position="0.08 -0.23 0.02" width="0.045" height="0.10" depth="0.045"
+               material="color: #ffb300"></a-box>
+        <a-box position="0.08 -0.28 0.05" width="0.07" height="0.03" depth="0.10"
+               material="color: #ffb300"></a-box>
 
         <a-entity id="summer-outfit" visible="false">
-          <a-box position="0 0.61 0.02" width="0.54" height="0.05" depth="0.54"
+          <a-box position="0 0.45 0.02" width="0.44" height="0.04" depth="0.42"
                  material="color: #ffcf52"></a-box>
-          <a-box position="0 0.71 0.02" width="0.34" height="0.16" depth="0.34"
+          <a-box position="0 0.53 0.02" width="0.28" height="0.13" depth="0.26"
                  material="color: #ff9f43"></a-box>
-          <a-box position="-0.10 0.45 0.225" width="0.13" height="0.09" depth="0.025"
+          <a-box position="0 0.48 0.02" width="0.29" height="0.035" depth="0.27"
+                 material="color: #e53935"></a-box>
+          <a-box position="-0.095 0.33 0.175" width="0.10" height="0.07" depth="0.02"
                  material="color: #182439"></a-box>
-          <a-box position="0.10 0.45 0.225" width="0.13" height="0.09" depth="0.025"
+          <a-box position="0.095 0.33 0.175" width="0.10" height="0.07" depth="0.02"
                  material="color: #182439"></a-box>
-          <a-box position="0 0.46 0.225" width="0.08" height="0.03" depth="0.025"
+          <a-box position="0 0.34 0.175" width="0.08" height="0.025" depth="0.02"
                  material="color: #182439"></a-box>
         </a-entity>
 
         <a-entity id="winter-outfit" visible="false">
-          <a-box position="0 0.23 0.02" width="0.40" height="0.10" depth="0.38"
+          <a-box position="0 0.17 0.02" width="0.34" height="0.08" depth="0.32"
                  material="color: #d94343"></a-box>
-          <a-box position="0.11 0.10 0.20" width="0.10" height="0.22" depth="0.05"
+          <a-box position="0.09 0.06 0.17" width="0.08" height="0.18" depth="0.04"
                  material="color: #fff3dc"></a-box>
-          <a-box position="0 0.60 0.02" width="0.40" height="0.08" depth="0.38"
+          <a-box position="0 0.44 0.02" width="0.33" height="0.065" depth="0.31"
                  material="color: #fff3dc"></a-box>
-          <a-box position="0 0.72 0.02" width="0.30" height="0.18" depth="0.28"
+          <a-box position="0 0.54 0.02" width="0.26" height="0.15" depth="0.24"
                  material="color: #c9343f"></a-box>
-          <a-box position="0 0.85 0.02" width="0.10" height="0.10" depth="0.10"
+          <a-box position="0 0.65 0.02" width="0.09" height="0.09" depth="0.09"
                  material="color: white"></a-box>
         </a-entity>
       </a-entity>

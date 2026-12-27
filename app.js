@@ -51,6 +51,9 @@ function showExplosion() {
   setVisible(summerOutfit, false);
   setVisible(burst, false);
   birdModel.removeAttribute('animation__explode');
+  birdModel.removeAttribute('animation__shiver');
+  birdModel.setAttribute('rotation', '0 0 0');
+  birdModel.setAttribute('scale', '1 1 1');
   burst.querySelectorAll('.burst-piece').forEach((piece) => {
     piece.removeAttribute('animation');
     piece.removeAttribute('animation__fade');
@@ -59,12 +62,13 @@ function showExplosion() {
   });
 
   explosionTimer = window.setTimeout(() => {
-    birdModel.setAttribute('animation__explode', {
-      property: 'scale',
-      from: '1 1 1',
-      to: '0.01 0.01 0.01',
-      dur: 700,
-      easing: 'easeInBack'
+    birdModel.setAttribute('animation__shiver', {
+      property: 'rotation',
+      from: '0 -8 0',
+      to: '0 8 0',
+      dur: 120,
+      dir: 'alternate',
+      loop: 6
     });
     setVisible(burst, true);
     burst.querySelectorAll('.burst-piece').forEach((piece) => {
@@ -101,6 +105,8 @@ function render() {
     lastMode = mode;
     window.clearTimeout(explosionTimer);
     birdModel.removeAttribute('animation__explode');
+    birdModel.removeAttribute('animation__shiver');
+    birdModel.setAttribute('rotation', '0 0 0');
     setVisible(burst, false);
     birdModel.setAttribute('scale', '1 1 1');
     setVisible(birdModel, mode !== 'waiting');
